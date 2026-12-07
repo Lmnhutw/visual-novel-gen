@@ -1,14 +1,28 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import styles from "@/app/library/story/story.module.css";
 import { getPublishedStory } from "@/lib/publication/publication-service";
-import { publishedChapterHref } from "@/lib/publication/publication-url";
+import { publishedChapterHref, publishedStoryHref } from "@/lib/publication/publication-url";
+import { pageMetadata } from "@/lib/site-metadata";
 
 export const dynamic = "force-dynamic";
 
+const readStory = cache(getPublishedStory);
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const story = await readStory((await params).slug);
+  if (!story) notFound();
+  return pageMetadata(
+    `${story.title} · Narrative Studio`,
+    story.description || `Read ${story.title} by ${story.penName} on Narrative Studio.`,
+    publishedStoryHref(story.slug),
+  );
+}
+
 export default async function PublishedStoryPage({ params }: { params: Promise<{ slug: string }> }) {
-  const story = await getPublishedStory((await params).slug);
+  const story = await readStory((await params).slug);
   if (!story) notFound();
 
   return (

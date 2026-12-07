@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site-metadata";
 
 import "@/app/globals.css";
 
 export const metadata: Metadata = {
-  title: "Narrative Studio",
-  description: "AI storytelling workspace for canon, lore, and generation.",
+  ...pageMetadata(SITE_NAME, SITE_DESCRIPTION),
+  metadataBase: new URL(SITE_URL),
+  robots: { index: false, follow: true },
   icons: {
     icon: "/icon.png",
     shortcut: "/icon.png",

@@ -3,10 +3,20 @@ import Link from "next/link";
 
 import { listPublishedStories } from "@/lib/publication/publication-service";
 import { parseStorePage, publishedStoryHref } from "@/lib/publication/publication-url";
+import { pageMetadata } from "@/lib/site-metadata";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Story Store · Narrative Studio" };
+export async function generateMetadata({ searchParams }: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}): Promise<Metadata> {
+  const page = parseStorePage((await searchParams).page);
+  return pageMetadata(
+    page === 1 ? "Story Store · Narrative Studio" : `Story Store · Page ${page} · Narrative Studio`,
+    "Browse and read stories published by Narrative Studio authors.",
+    page === 1 ? "/store" : `/store?page=${page}`,
+  );
+}
 
 const navigationLink = "inline-flex min-h-10 items-center rounded px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
 

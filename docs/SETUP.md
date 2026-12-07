@@ -133,6 +133,50 @@ When the Google credentials are available:
    for local development and deployment, as above.
 
 Google sign-in requires this provider configuration before it can complete.
+
+### Production domain: narrstu.vincverse.id.vn
+
+The production origin is `https://narrstu.vincverse.id.vn`. Metadata, sharing
+previews, `robots.txt`, and the public-publication sitemap use this origin from
+`lib/site-metadata.ts`. No additional app URL environment variable is required.
+The sitemap reads only published snapshots and their published chapter numbers;
+drafts and private workspace URLs are excluded. Other application pages default
+to `noindex`, while the Store and published readers allow indexing.
+
+In **Supabase Dashboard → Authentication → URL Configuration**, save:
+
+- **Site URL:** `https://narrstu.vincverse.id.vn`
+- **Redirect URLs:** `https://narrstu.vincverse.id.vn/auth/callback`
+- If you use local development, also allow `http://localhost:3000/auth/callback`
+  and/or `http://127.0.0.1:3000/auth/callback` for the origin you actually use.
+- Retain an old domain's exact callback only if you still intend to support it.
+  Production callbacks should use exact URLs rather than broad wildcards.
+
+In **Google Cloud Console → Google Auth Platform → Clients**, open the existing
+Web application OAuth client (or create one if this is the first setup):
+
+1. Add `https://narrstu.vincverse.id.vn` under **Authorized JavaScript origins**.
+2. Under **Authorized redirect URIs**, use the exact callback copied from
+   **Supabase → Authentication → Sign In / Providers → Google**, normally
+   `https://YOUR_PROJECT.supabase.co/auth/v1/callback`. This is the Supabase
+   callback, not the application's `/auth/callback`. It stays the same if the
+   Supabase project and its Auth domain have not changed.
+3. Save. In the Supabase Google provider settings, enable Google and save the
+   matching **Client ID** and **Client Secret**. Keep the secret in Supabase.
+4. If the Google OAuth app is in **Testing**, add your Google account under
+   **Audience → Test users** before testing. Review **Branding** URLs if they
+   still refer to an old application domain; use existing public policy pages.
+5. Open the production `/login` in a fresh browser session and choose
+   **Continue with Google**. The expected flow is app → Supabase → Google →
+   Supabase `/auth/v1/callback` → app `/auth/callback` → `/library`.
+
+`AUTO_VERIFY_EMAIL` remains `true` for now. Updating these URLs does not change
+email verification behavior. The existing caution below still applies before
+opening Google sign-in to the public.
+
+References: [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
+and [Google provider setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+
 Disable temporary auto-verification before enabling public Google sign-in:
 Supabase can automatically link identities with the same confirmed email, so
 an address registered in temporary mode must not be treated as proof of ownership.

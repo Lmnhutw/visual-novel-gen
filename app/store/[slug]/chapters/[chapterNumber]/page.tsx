@@ -1,11 +1,30 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 
 import styles from "@/app/library/story/story.module.css";
 import { getPublishedChapter } from "@/lib/publication/publication-service";
 import { parsePublishedChapterNumber, publishedChapterHref, publishedStoryHref } from "@/lib/publication/publication-url";
+import { pageMetadata } from "@/lib/site-metadata";
 
 export const dynamic = "force-dynamic";
+
+const readChapter = cache(getPublishedChapter);
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ slug: string; chapterNumber: string }>;
+}) {
+  const { slug, chapterNumber } = await params;
+  const number = parsePublishedChapterNumber(chapterNumber);
+  if (number === null) notFound();
+  const result = await readChapter(slug, number);
+  if (!result) notFound();
+  return pageMetadata(
+    `${result.chapter.title} · ${result.story.title} · Narrative Studio`,
+    `Read chapter ${number}, ${result.chapter.title}, of ${result.story.title} on Narrative Studio.`,
+    publishedChapterHref(result.story.slug, number),
+  );
+}
 
 export default async function PublishedChapterPage({ params }: {
   params: Promise<{ slug: string; chapterNumber: string }>;
@@ -14,7 +33,7 @@ export default async function PublishedChapterPage({ params }: {
   const number = parsePublishedChapterNumber(chapterNumber);
   if (number === null) notFound();
 
-  const result = await getPublishedChapter(slug, number);
+  const result = await readChapter(slug, number);
   if (!result) notFound();
   const { story, chapter, previous, next } = result;
   const chapterLink = `${styles["story-reader__back-link"]} min-h-10 items-center break-words`;
